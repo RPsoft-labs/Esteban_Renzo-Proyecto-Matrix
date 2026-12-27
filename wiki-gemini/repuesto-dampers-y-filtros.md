@@ -1,0 +1,19 @@
+---
+tipo: repuesto
+origen: real
+perfil: gemini
+catalogo_id: no registrado
+nivel_conocimiento: registrado
+para_capacitacion: false
+---
+# Repuesto: dampers y filtros
+
+## Evidencia
+- Repuesto usado (Gemini): dampers y filtros [R-001042]
+
+## Enlaces
+- [[falla-mot-34-mantenimiento]]
+- [[frecuencia-mot-34-mantenimiento]]
+- [[maquina-eq-0192-01]]
+- [[modelo-subli-24]]
+- [[procedimiento-se-comenzo-limpiando-las-zonas-de-las-placas-se-hizo-limpieza-de-calenta]]

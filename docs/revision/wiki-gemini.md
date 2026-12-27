@@ -1,7 +1,7 @@
 # Revisión de wiki-gemini
 
-- Modo: simulado
-- Páginas Markdown revisadas: 3207
+- Modo: no identificado
+- Páginas Markdown revisadas: 3351
 - Enlaces rotos: 0
 - Páginas sin citas: 0
 - Citas a reportes inexistentes: 0

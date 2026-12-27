@@ -81,8 +81,12 @@ def prompt_ficha(contenido: str, motivos: str, causas: str) -> str:
         "repuestos_recomendados, pendiente, tiempo_sitio, evidencias. "
         "Usá los IDs del catálogo. Si no hay dato, usá \"no registrado\". "
         "resultado debe ser Resuelto, Parcial, No resuelto o No registrado. "
-        "evidencias debe ser un objeto con la misma clave y una cita textual "
-        "del reporte o \"no registrado\". No inventes datos."
+        "evidencias debe ser un objeto con las MISMAS 8 claves (motivo_id, "
+        "causa_id, acciones, resultado, repuestos_usados, repuestos_recomendados, "
+        "pendiente, tiempo_sitio); para cada clave con dato poné una cita textual "
+        "del reporte terminada con su ID entre corchetes, por ejemplo "
+        "\"... [R-000001]\", y si el valor es \"no registrado\" o \"No registrado\", "
+        "poné \"no registrado\". No inventes datos."
     )
 
 
@@ -132,14 +136,19 @@ def validar_ficha(
     if not isinstance(evidencias, dict):
         raise ValueError("La ficha no trae `evidencias`.")
     for campo in CAMPOS:
-        if campo not in evidencias:
-            raise ValueError(f"Falta evidencia para {campo}.")
         valor = _texto(datos[campo])
+        if campo not in evidencias:
+            if valor == "no registrado":
+                evidencias[campo] = "no registrado"
+                continue
+            raise ValueError(f"Falta evidencia para {campo}.")
         cita = _texto(evidencias[campo])
-        if valor != "no registrado" and not PATRON_CITA.search(cita):
-            raise ValueError(f"{campo} no tiene cita válida.")
         if valor == "no registrado" and not cita:
             evidencias[campo] = "no registrado"
+            continue
+        if valor != "no registrado" and not PATRON_CITA.search(cita):
+            raise ValueError(f"{campo} no tiene cita válida.")
+        evidencias[campo] = cita
 
     acciones = _texto(datos["acciones"])
     ficha = {

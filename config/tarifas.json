@@ -12,7 +12,7 @@
       "salida_usd_por_millon_tokens": 0.0
     },
     "gemini": {
-      "modelo": "gemini-3.8-flash",
+      "modelo": "gemini-3.5-flash-lite",
       "entrada_usd_por_millon_tokens": 0.75,
       "salida_usd_por_millon_tokens": 3.75
     }

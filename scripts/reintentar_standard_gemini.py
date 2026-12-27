@@ -20,7 +20,27 @@ PENDIENTES = RAIZ / "salidas_standard_gemini_2026-12-22" / "reintento_pendiente.
 SALIDA = RAIZ / "salidas_standard_gemini_2026-12-22"
 RECUPERADAS = SALIDA / "recuperadas"
 MODELO = "gemini-3.5-flash-lite"
+RUTA_CONFIG_MODELOS = RAIZ / "config" / "modelos.json"
+TARIFA_ENTRADA_USD_M = 0.75
+TARIFA_SALIDA_USD_M = 3.75
 TOPE_USD = 0.10
+
+
+def cargar_tarifa_gemini(ruta: Path = RUTA_CONFIG_MODELOS) -> tuple[str, float, float]:
+    modelo = MODELO
+    entrada = TARIFA_ENTRADA_USD_M
+    salida = TARIFA_SALIDA_USD_M
+    if ruta.is_file():
+        config = json.loads(ruta.read_text(encoding="utf-8-sig"))
+        proveedor = (config.get("proveedores") or {}).get("gemini") or {}
+        if isinstance(proveedor.get("modelo_id"), str) and proveedor["modelo_id"].strip():
+            modelo = proveedor["modelo_id"].strip().removeprefix("models/")
+        tarifa = proveedor.get("tarifa") or {}
+        if isinstance(tarifa.get("entrada_usd_por_millon_tokens"), (int, float)):
+            entrada = float(tarifa["entrada_usd_por_millon_tokens"])
+        if isinstance(tarifa.get("salida_usd_por_millon_tokens"), (int, float)):
+            salida = float(tarifa["salida_usd_por_millon_tokens"])
+    return modelo, entrada, salida
 
 if str(RAIZ / "scripts") not in sys.path:
     sys.path.insert(0, str(RAIZ / "scripts"))
@@ -114,9 +134,12 @@ def main() -> int:
         (RAIZ / "config/catalogos/causas.json").read_text(encoding="utf-8")
     )
 
+    modelo_activo, tarifa_entrada, tarifa_salida = cargar_tarifa_gemini()
     checkpoint_path = SALIDA / "reintento_checkpoint.json"
     checkpoint = {
-        "model": MODELO,
+        "model": modelo_activo,
+        "tarifa_entrada_usd_por_millon": tarifa_entrada,
+        "tarifa_salida_usd_por_millon": tarifa_salida,
         "workers": 1,
         "limit_usd": opciones.limite_usd,
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -187,7 +210,10 @@ def main() -> int:
                 usage = data.get("usageMetadata") or {}
                 entrada = int(usage.get("promptTokenCount", 0))
                 salida = int(usage.get("candidatesTokenCount", 0))
-                costo = entrada / 1_000_000 * 0.30 + salida / 1_000_000 * 2.50
+                costo = (
+                    entrada / 1_000_000 * tarifa_entrada
+                    + salida / 1_000_000 * tarifa_salida
+                )
 
                 checkpoint["cost_usd"] = round(checkpoint["cost_usd"] + costo, 8)
                 checkpoint["input_tokens"] += entrada

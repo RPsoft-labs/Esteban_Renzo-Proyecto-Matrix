@@ -1,0 +1,19 @@
+---
+tipo: repuesto
+origen: real
+perfil: gemini
+catalogo_id: no registrado
+nivel_conocimiento: registrado
+para_capacitacion: false
+---
+# Repuesto: Recurrir con el soporte de fábrica
+
+## Evidencia
+- Repuesto recomendado (Gemini): Recurrir con el soporte de fábrica [R-001594]
+
+## Enlaces
+- [[falla-mot-36-inspeccion-o-revision]]
+- [[frecuencia-mot-36-inspeccion-o-revision]]
+- [[maquina-eq-0018-11]]
+- [[modelo-sublimadora]]
+- [[procedimiento-se-vio-la-primera-maquina-con-un-error-de-inicializacion-se-vio-que-el-s]]

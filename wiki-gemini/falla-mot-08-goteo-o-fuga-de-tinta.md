@@ -1,0 +1,90 @@
+---
+tipo: falla
+origen: real
+perfil: gemini
+catalogo_id: MOT-08
+nivel_conocimiento: estándar
+para_capacitacion: false
+---
+# goteo o fuga de tinta
+
+## Descripción
+- Descripción canónica del catálogo: Goteo o fuga de tinta descrito en el equipo. — reportes clasificados: 8 [R-000419] [R-001043] [R-001582] [R-001593] [R-001610] [R-001670] [R-001870] [R-001934]
+
+## Variantes observadas
+- «BLANCO GOTEA» — casos: 1 [R-001870]
+- «CABEZAL GOTEA» — casos: 1 [R-001610]
+- «CABEZAL GOTEANDO MAGENTA.» — casos: 1 [R-001043]
+- «Chorreo de blanco» — casos: 1 [R-001582]
+- «Derrame de blanco» — casos: 1 [R-001593]
+- «Goteo» — casos: 1 [R-001670]
+- «goteo + cap» — casos: 1 [R-001934]
+- «GOTEO Y TINTA EN BASE DE CABEZALES» — casos: 1 [R-000419]
+
+## Evidencia
+- Acciones (Gemini): Se defecto chorreado en la tinta blanca analizando el proceso del blanco, se vio que el batidor no funcionaba correctamente, lo cual se procedio a hacer una configuracion electrica y de software dejando todo operativo y corrigido, ademas se le hizo una calibracion de limpieza para evitar el chispeado de tinta. [R-001582]
+- Acciones (Gemini): Se quitaron los dampers y cabezal, cables flex se limpio toda la zona como caps, se volvieron a colocar se saco test y muestras [R-001043]
+- Acciones (Gemini): Se retiro la tinta de la base de los cabezales, se detecto damper amarillo goteando, se reviso cabezal con tinta en flex, se cambio flex, se limpio todo y se probo. [R-000419]
+- Acciones (Gemini): Se reviso el test completo y se identifico que el goteo afectaba la impresión, al hacer pruebas se vio que al contacto con el cap, generaba el goteo provocando daños en la impresión y se lavo minuciosamente. Ya que el cap está gastado, se probo dejando todo operativo. [R-001670]
+- Acciones (Gemini): Se saco el cap. y se acomodo la manguera y se hizo una prueba para ver si la manguera o el subtanque esta mal [R-001934]
+- Acciones (Gemini): Se solicito al diseniador que cambie los valores de la saturacion del negro por C=30% M=30% y=30% K=100% obte- [R-001593]
+- Acciones (Gemini): Se verifico que el cabezal goteaba y no limpiaba bien, se acomodo wiper y se verifico por que gotea, un damper estaba goteando se hizo el cambio y se envio muestras se verifico si seguia goteando y ya estaba bien se termino impresion todo sale correcto. [R-001610]
+- Acciones (Gemini): Se verifico se limpio se cambio mangera ya no goteaba luego se jalo blanco y se enviaron muestras test y quedo bien [R-001870]
+- Causa (Gemini): CAU-02 (Damper o filtro gastado) [R-000419]
+- Causa (Gemini): CAU-02 (Damper o filtro gastado) [R-001610]
+- Causa (Gemini): CAU-05 (Manipulación del operador) [R-001043]
+- Causa (Gemini): CAU-05 (Manipulación del operador) [R-001593]
+- Causa (Gemini): CAU-06 (Desgaste normal) [R-001670]
+- Causa (Gemini): no registrado [R-001582]
+- Causa (Gemini): no registrado [R-001870]
+- Causa (Gemini): no registrado [R-001934]
+- Repuestos recomendados (Gemini): Cambio de ambos cabezales, dampers, filtros, flex y mantenimiento cada meses como cambio de consumibles [R-000419]
+- Repuestos recomendados (Gemini): Cambio de los caps y wipens. [R-001670]
+- Repuestos recomendados (Gemini): Mantenimiento General + 1 aspiradora para el resto de pelusa. [R-001582]
+- Repuestos recomendados (Gemini): Mantenimiento General [R-001593]
+- Repuestos recomendados (Gemini): cambio de ello [R-001934]
+- Repuestos usados (Gemini): damper JVS UV [R-000419]
+- Repuestos usados (Gemini): damper [R-001610]
+- Resultado (Gemini): No resuelto [R-000419]
+- Resultado (Gemini): Resuelto [R-001043]
+- Resultado (Gemini): Resuelto [R-001582]
+- Resultado (Gemini): Resuelto [R-001593]
+- Resultado (Gemini): Resuelto [R-001610]
+- Resultado (Gemini): Resuelto [R-001670]
+- Resultado (Gemini): Resuelto [R-001870]
+- Resultado (Gemini): Resuelto [R-001934]
+- Tiempo en sitio (Gemini): 00:59 [R-001582]
+- Tiempo en sitio (Gemini): 1 hora 21 minutos [R-001610]
+- Tiempo en sitio (Gemini): 38 minutos [R-001670]
+- Tiempo en sitio (Gemini): 45 minutos [R-001043]
+- Tiempo en sitio (Gemini): 45 minutos [R-001593]
+- Tiempo en sitio (Gemini): 51 minutos [R-001934]
+
+## Enlaces
+- [[frecuencia-mot-08-goteo-o-fuga-de-tinta]]
+- [[maquina-eq-0003-01]]
+- [[maquina-eq-0007-18]]
+- [[maquina-eq-0032-02]]
+- [[maquina-eq-0070-02]]
+- [[maquina-eq-0080-07]]
+- [[maquina-eq-0129-08]]
+- [[modelo-dtf-4h]]
+- [[modelo-dtf]]
+- [[modelo-uv-2h-30cm]]
+- [[modelo-uv-3h-cama-plana]]
+- [[modelo-uv-3h]]
+- [[procedimiento-se-defecto-chorreado-en-la-tinta-blanca-analizando-el-proceso-del-blanco]]
+- [[procedimiento-se-quitaron-los-dampers-y-cabezal-cables-flex-se-limpio-toda-la-zona-com]]
+- [[procedimiento-se-retiro-la-tinta-de-la-base-de-los-cabezales-se-detecto-damper-amarill]]
+- [[procedimiento-se-reviso-el-test-completo-y-se-identifico-que-el-goteo-afectaba-la-impr]]
+- [[procedimiento-se-saco-el-cap-y-se-acomodo-la-manguera-y-se-hizo-una-prueba-para-ver-si]]
+- [[procedimiento-se-solicito-al-diseniador-que-cambie-los-valores-de-la-saturacion-del-ne]]
+- [[procedimiento-se-verifico-que-el-cabezal-goteaba-y-no-limpiaba-bien-se-acomodo-wiper-y]]
+- [[procedimiento-se-verifico-se-limpio-se-cambio-mangera-ya-no-goteaba-luego-se-jalo-blan]]
+- [[repuesto-cambio-de-ambos-cabezales-dampers-filtros-flex-y-mantenimiento-cada-mese]]
+- [[repuesto-cambio-de-ello]]
+- [[repuesto-cambio-de-los-caps-y-wipens]]
+- [[repuesto-damper-jvs-uv]]
+- [[repuesto-damper]]
+- [[repuesto-mantenimiento-general-1-aspiradora-para-el-resto-de-pelusa]]
+- [[repuesto-mantenimiento-general]]

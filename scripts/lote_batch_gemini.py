@@ -68,8 +68,8 @@ def get_json(url: str, key: str, timeout: int = 45) -> dict[str, Any]:
         return json.loads(respuesta.read().decode("utf-8"))
 
 
-def cargar_mapa_codigos_privados() -> list[tuple[str, str]]:
-    ruta = RUTA_PRIVADA / "tabla_codigos.csv"
+def cargar_mapa_codigos_privados(ruta_privada: Path = RUTA_PRIVADA) -> list[tuple[str, str]]:
+    ruta = ruta_privada / "tabla_codigos.csv"
     if not ruta.is_file():
         return []
     with ruta.open("r", encoding="utf-8-sig", newline="") as archivo:
@@ -205,9 +205,13 @@ def estado_batch(nombre: str, key: str) -> dict[str, Any]:
     return get_json(url, key)
 
 
-def preparar_jsonl(ruta_salida: Path) -> tuple[Path, int, float, dict[str, Any]]:
+def preparar_jsonl(
+    ruta_salida: Path,
+    rutas_sources: Path = RUTA_SOURCES,
+    ruta_privada: Path = RUTA_PRIVADA,
+) -> tuple[Path, int, float, dict[str, Any]]:
     ruta_salida.mkdir(parents=True, exist_ok=True)
-    rutas = sorted(RUTA_SOURCES.glob("R-*.md"))
+    rutas = sorted(rutas_sources.glob("R-*.md"))
     rutas = [
         ruta for ruta in rutas
         if re.fullmatch(r"R-[A-Za-z0-9][A-Za-z0-9-]*\.md", ruta.name)
@@ -221,13 +225,47 @@ def preparar_jsonl(ruta_salida: Path) -> tuple[Path, int, float, dict[str, Any]]
 
     motivos_txt = resumen_catalogo(RAIZ / "config/catalogos/motivos.json", "motivos")
     causas_txt = resumen_catalogo(RAIZ / "config/catalogos/causas.json", "items")
-    valores_privados = cargar_mapa_codigos_privados()
+    valores_privados = cargar_mapa_codigos_privados(ruta_privada)
     sistema = "Sos un analista técnico. Respondés únicamente un objeto JSON válido con motivo_id, causa_id, acciones, resultado, repuestos_usados, repuestos_recomendados, pendiente, tiempo_sitio y evidencias. No inventés datos."
 
     jsonl = ruta_salida / "lote_1316.jsonl"
     pii = 0
     entrada_estimada = 1095.90
     salida_estimada = 309.40
+    schema_evidencias = {
+        campo: {"type": "STRING"}
+        for campo in (
+            "motivo_id", "causa_id", "acciones", "resultado",
+            "repuestos_usados", "repuestos_recomendados", "pendiente", "tiempo_sitio",
+        )
+    }
+    response_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "motivo_id": {"type": "STRING"},
+            "causa_id": {"type": "STRING"},
+            "acciones": {"type": "STRING"},
+            "resultado": {
+                "type": "STRING",
+                "enum": ["Resuelto", "Parcial", "No resuelto", "No registrado"],
+            },
+            "repuestos_usados": {"type": "STRING"},
+            "repuestos_recomendados": {"type": "STRING"},
+            "pendiente": {"type": "STRING"},
+            "tiempo_sitio": {"type": "STRING"},
+            "evidencias": {
+                "type": "OBJECT",
+                "properties": schema_evidencias,
+                "required": list(schema_evidencias.keys()),
+            },
+        },
+        "required": [
+            "motivo_id", "causa_id", "acciones", "resultado",
+            "repuestos_usados", "repuestos_recomendados", "pendiente",
+            "tiempo_sitio", "evidencias",
+        ],
+    }
+
     with jsonl.open("w", encoding="utf-8", newline="\n") as archivo:
         for ruta in rutas:
             _, contenido = cargar_reporte(ruta)
@@ -251,6 +289,7 @@ def preparar_jsonl(ruta_salida: Path) -> tuple[Path, int, float, dict[str, Any]]
                         "maxOutputTokens": MAX_OUTPUT_TOKENS,
                         "temperature": 0,
                         "responseMimeType": "application/json",
+                        "responseSchema": response_schema,
                     },
                 },
             }
@@ -285,6 +324,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--poll-seconds", type=int, default=30)
     parser.add_argument("--poll-timeout", type=int, default=600)
+    parser.add_argument("--fuentes", type=Path, default=RUTA_SOURCES)
+    parser.add_argument("--privados", type=Path, default=RUTA_PRIVADA)
+    parser.add_argument("--salida", type=Path, default=RUTA_SALIDA)
     parser.add_argument(
         "--preparar-only",
         action="store_true",
@@ -297,9 +339,13 @@ def main() -> int:
         print("Error: falta GEMINI_API_KEY.", file=sys.stderr)
         return 1
 
-    ruta_salida = RUTA_SALIDA
+    ruta_salida = opciones.salida
     try:
-        _, lineas, costo, resumen = preparar_jsonl(ruta_salida)
+        _, lineas, costo, resumen = preparar_jsonl(
+            ruta_salida,
+            rutas_sources=opciones.fuentes,
+            ruta_privada=opciones.privados,
+        )
         print(f"JSONL: líneas={lineas}; IDs duplicados=0; PII claro=0")
         print(
             "Costo estimado Batch: "
@@ -324,7 +370,7 @@ def main() -> int:
             "state": "PENDING_UPLOAD",
             "reports": {
                 ruta.stem: {"status": "pending", "attempts": 0}
-                for ruta in sorted(RUTA_SOURCES.glob("R-*.md"))
+                for ruta in sorted(opciones.fuentes.glob("R-*.md"))
             },
         }
         if checkpoint.is_file():

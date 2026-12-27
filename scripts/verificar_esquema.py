@@ -27,7 +27,7 @@ RUTA_CATALOGOS = RAIZ / "config" / "catalogos"
 REGEX_ENLACE = re.compile(r"\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]")
 ARCHIVOS_INFRAESTRUCTURA = {"index.md", "log.md", "SIMULADO.md"}
 NIVELES_ESPERADOS = {"registrado", "frecuente", "estándar"}
-ORIGENES_VALIDOS = {"sintético", "modelo", "fichas", "simulado"}
+ORIGENES_VALIDOS = {"sintético", "modelo", "fichas", "simulado", "real"}
 TIPOS_ESPERADOS = {
     "falla",
     "modelo",
@@ -342,7 +342,7 @@ def verificar_esquema(
             errores.append(f"{ruta.name}: el título debe ser el nombre canónico del catálogo.")
         if metadatos.get("origen") not in ORIGENES_VALIDOS:
             errores.append(
-                f"{ruta.name}: origen debe identificar datos sintéticos, de modelo o de fichas."
+                f"{ruta.name}: origen debe identificar datos sintéticos, de modelo, de fichas, simulados o reales."
             )
 
         citas = extraer_citas(cuerpo, configuracion["patron_cita"])

@@ -137,7 +137,9 @@ python -m pytest -q
 
 La ingesta simulada genera `wiki-gemini/` y registra el perfil `gemini-sim`. No realiza llamadas externas ni representa resultados de un modelo real.
 
-El cliente REST de Gemini se usa desde `scripts/fichas_modelo.py`. El modo real está habilitado en `config/modelos.json` para `gemini-3.8-flash`, con claves locales y tarifas verificadas. Solo se permite después de la anonimización y autorización correspondientes.
+La wiki real parcial `wiki-gemini/` fue generada con 849 fichas válidas de Gemini sobre 1316 fuentes. Las 467 fichas pendientes o excluidas están marcadas como `no registrado`. El lote real se detuvo por agotamiento de cuota y costó USD 2.66503125. La wiki pasa las verificaciones estructural, de enlaces y de esquema, pero la verificación privada contra `datos_privados/tabla_codigos.csv` sigue bloqueada porque esa tabla no está disponible.
+
+El cliente REST de Gemini se usa desde `scripts/fichas_modelo.py`. El modo real está habilitado en `config/modelos.json` para `gemini-3.5-flash-lite`, con claves locales y tarifas verificadas. Solo se permite después de la anonimización y autorización correspondientes.
 
 Los scripts de comparación A/B de dos proveedores quedan fuera del flujo operativo de proveedor único; no deben utilizarse para afirmar que Gemini fue comparado contra otro modelo. Las funciones independientes de calidad, validación de wiki, privacidad y métricas se conservan.
 
