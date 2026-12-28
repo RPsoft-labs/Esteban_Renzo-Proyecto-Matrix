@@ -14,6 +14,38 @@ python -m pip install -r requirements.txt
 `tiktoken` es opcional; sin él se estima el conteo con caracteres/4. Para archivos `.xls`
 se incluye `xlrd`.
 
+## Despliegue privado en Vercel
+
+El proyecto incluye un punto de entrada WSGI en `app.py`; no configures
+`frontend_matrix/` como raíz del proyecto. En Vercel, importa el repositorio y deja
+como **Root Directory** la raíz del repositorio. La configuración de `vercel.json`
+incluye los archivos dinámicos que necesita el backend y cada respuesta de
+`/api/wikis` devuelve hasta 10 páginas Markdown para no exceder el límite de respuesta
+de una función.
+
+Antes del primer despliegue, en **Settings → Environment Variables**, agrega las
+variables para cada entorno que se vaya a usar:
+
+- `APP_PASSWORD`: contraseña aleatoria de al menos 16 caracteres. La app exige
+  autenticación HTTP Basic para la página, los archivos y todas las API; el usuario
+  del diálogo del navegador es `matrix`. Si la variable falta o es demasiado corta,
+  la app falla de forma cerrada y no sirve contenido.
+- `SUPABASE_URL` y `SUPABASE_ANON_KEY`. Es preferible la clave `anon` con políticas
+  RLS que permitan solo la lectura necesaria. Si la app requiere una clave de servicio,
+  guárdala como `SUPABASE_SECRET_KEY` únicamente en el entorno privado de Vercel;
+  nunca la pongas en el frontend ni en Git.
+- `GEMINI_API_KEY` y, opcionalmente, `GEMINI_API_KEY_2` y `GEMINI_API_KEY_3`.
+
+No agregues `.env` al repositorio ni escribas valores secretos en `vercel.json`.
+Después de guardar las variables, vuelve a desplegar. Para probar una página de la wiki,
+usa `/api/wikis?page=1&limit=10` y avanza con `page`.
+
+Para desarrollo local, el servidor original sigue disponible con:
+
+```sh
+python frontend_matrix/server.py
+```
+
 ## Flujo real del Sprint 2
 
 La exportación real, la tabla de códigos y todo archivo con nombres quedan en una carpeta local fuera del repositorio. Por ejemplo:

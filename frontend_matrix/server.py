@@ -123,20 +123,33 @@ def normalizar_reporte(row: dict, campo_id: str) -> dict:
     }
 
 
-def obtener_wikis_locales() -> list:
+def obtener_wikis_locales(pagina: int = 1, limite: int = 10) -> dict:
     wikis = []
     ruta = ROOT_DIR / "wiki-gemini"
     if ruta.is_dir():
+        archivos = sorted(ruta.glob("*.md"))
         paginas = []
-        for pagina in sorted(ruta.glob("*.md")):
-            texto = pagina.read_text(encoding="utf-8", errors="ignore")
+        inicio = (pagina - 1) * limite
+        for archivo in archivos[inicio : inicio + limite]:
+            texto = archivo.read_text(encoding="utf-8", errors="ignore")
             paginas.append({
-                "nombre": pagina.name,
+                "nombre": archivo.name,
                 "contenido": texto,
-                "ruta_relativa": f"wiki-gemini/{pagina.name}",
+                "ruta_relativa": f"wiki-gemini/{archivo.name}",
             })
-        wikis.append({"carpeta": "wiki-gemini", "total": len(paginas), "paginas": paginas})
-    return wikis
+        wikis.append({
+            "carpeta": "wiki-gemini",
+            "total": len(archivos),
+            "paginas": paginas,
+        })
+    total = wikis[0]["total"] if wikis else 0
+    return {
+        "pagina": pagina,
+        "limite": limite,
+        "total": total,
+        "hay_mas": pagina * limite < total,
+        "wikis": wikis,
+    }
 
 
 def obtener_catalogos() -> dict:
@@ -334,6 +347,131 @@ def responder_con_gemini(pregunta: str) -> dict:
     }
 
 
+def obtener_estado() -> dict:
+    return {
+        "supabase_configurado": bool(SUPABASE_URL and SUPABASE_KEY),
+        "tabla": TABLA_REPORTES,
+        "modo": "solo_lectura",
+        "ia_activa": True,
+        "catalogos": obtener_catalogos(),
+    }
+
+
+def obtener_reportes(qs: dict) -> tuple[dict, int]:
+    try:
+        page = max(1, int(qs.get("page", ["1"])[0]))
+        limit = min(100, max(1, int(qs.get("limit", ["20"])[0])))
+        search = qs.get("q", [""])[0].strip().lower()
+        offset = (page - 1) * limit
+
+        muestra_rows, total_raw = supabase_get(
+            "select=*&limit=20", count_exact=True
+        )
+        campo_id = "id"
+        for row in muestra_rows:
+            candidato = detectar_campo_id(row)
+            if str(row.get(candidato, "")).startswith("R-"):
+                campo_id = candidato
+                break
+
+        if search:
+            todos, _ = supabase_get("select=*&limit=2000")
+            validos = [
+                normalizar_reporte(row, campo_id)
+                for row in todos
+                if str(row.get(campo_id, "")).startswith("R-")
+            ]
+            filtrados = [
+                item
+                for item in validos
+                if search in item["id"].lower()
+                or search in item["origen"].lower()
+                or search in item["contenido_original"].lower()
+            ]
+            return {
+                "items": filtrados[offset : offset + limit],
+                "total": len(filtrados),
+                "page": page,
+                "limit": limit,
+                "campo_id": campo_id,
+            }, 200
+
+        query = (
+            f"select=*&{urllib.parse.quote(campo_id)}=like.R-*"
+            f"&limit={limit}&offset={offset}"
+        )
+        rows, total = supabase_get(query, count_exact=True)
+        items = [normalizar_reporte(row, campo_id) for row in rows]
+        return {
+            "items": items,
+            "total": total if total is not None else len(items),
+            "total_tabla_bruto": total_raw,
+            "page": page,
+            "limit": limit,
+            "campo_id": campo_id,
+        }, 200
+    except Exception as error:
+        return {"error": str(error)}, 500
+
+
+def obtener_wikis(qs: dict) -> tuple[dict, int]:
+    try:
+        pagina = max(1, int(qs.get("page", ["1"])[0]))
+        limite = min(10, max(1, int(qs.get("limit", ["10"])[0])))
+    except (TypeError, ValueError):
+        return {"error": "page y limit deben ser números enteros."}, 400
+    return obtener_wikis_locales(pagina, limite), 200
+
+
+def procesar_pregunta(cuerpo: bytes) -> tuple[dict, int]:
+    if len(cuerpo) > 10000:
+        return {"error": "La pregunta excede el límite permitido."}, 413
+    try:
+        datos = json.loads(cuerpo.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return {"error": "El cuerpo debe ser JSON válido."}, 400
+    if not isinstance(datos, dict):
+        return {"error": "El cuerpo debe ser un objeto JSON."}, 400
+    pregunta = str(datos.get("pregunta", "")).strip()
+    if not pregunta:
+        return {"error": "Debes escribir una pregunta técnica."}, 400
+    if len(pregunta) > 3000:
+        return {"error": "La pregunta excede 3000 caracteres."}, 400
+
+    try:
+        return responder_con_gemini(pregunta), 200
+    except ErrorModelo as error:
+        mensaje = str(error)
+        if "HTTP 429" in mensaje or "quota" in mensaje.lower():
+            respuesta = "Gemini rechazó la consulta por límite o cuota agotada (429)."
+        elif "HTTP 503" in mensaje or "HTTP 500" in mensaje:
+            respuesta = "El servicio Gemini no está disponible temporalmente (503/500)."
+        elif "HTTP 401" in mensaje or "UNAUTHENTICATED" in mensaje:
+            respuesta = "Las claves Gemini no son válidas o expiraron. Revise el entorno o el archivo .env."
+        elif "Timeout" in mensaje or "tiempo" in mensaje.lower():
+            respuesta = "La consulta a Gemini excedió el tiempo de espera."
+        elif "Falta GEMINI_API_KEY" in mensaje:
+            respuesta = "Falta GEMINI_API_KEY en el entorno o en el archivo .env."
+        else:
+            respuesta = f"No se pudo consultar Gemini: {mensaje}"
+        return {
+            "respuesta": respuesta,
+            "citas": [],
+            "fuentes_usadas": [],
+            "fragmentos_encontrados": 0,
+            "ids_encontrados": [],
+        }, 503
+    except Exception as error:
+        print(f"[MATRIX-FRONTEND] Error /api/ask: {error}")
+        return {
+            "respuesta": "Ocurrió un error interno al procesar la consulta.",
+            "citas": [],
+            "fuentes_usadas": [],
+            "fragmentos_encontrados": 0,
+            "ids_encontrados": [],
+        }, 500
+
+
 class MatrixHandler(BaseHTTPRequestHandler):
     def _send_json(self, payload, status=200):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -368,80 +506,15 @@ class MatrixHandler(BaseHTTPRequestHandler):
             return self._send_file("app.js", "application/javascript; charset=utf-8")
 
         if path == "/api/estado":
-            return self._send_json(
-                {
-                    "supabase_configurado": bool(SUPABASE_URL and SUPABASE_KEY),
-                    "tabla": TABLA_REPORTES,
-                    "modo": "solo_lectura",
-                    "ia_activa": True,
-                    "catalogos": obtener_catalogos(),
-                }
-            )
+            return self._send_json(obtener_estado())
 
         if path == "/api/reportes":
-            try:
-                page = max(1, int(qs.get("page", ["1"])[0]))
-                limit = min(100, max(1, int(qs.get("limit", ["20"])[0])))
-                search = qs.get("q", [""])[0].strip().lower()
-                offset = (page - 1) * limit
-
-                muestra_rows, total_raw = supabase_get(
-                    "select=*&limit=20", count_exact=True
-                )
-                campo_id = "id"
-                for r in muestra_rows:
-                    cand = detectar_campo_id(r)
-                    if str(r.get(cand, "")).startswith("R-"):
-                        campo_id = cand
-                        break
-
-                if search:
-                    todos, _ = supabase_get("select=*&limit=2000")
-                    validos = [
-                        normalizar_reporte(r, campo_id)
-                        for r in todos
-                        if str(r.get(campo_id, "")).startswith("R-")
-                    ]
-                    filtrados = [
-                        item
-                        for item in validos
-                        if search in item["id"].lower()
-                        or search in item["origen"].lower()
-                        or search in item["contenido_original"].lower()
-                    ]
-                    total = len(filtrados)
-                    slice_items = filtrados[offset : offset + limit]
-                    return self._send_json(
-                        {
-                            "items": slice_items,
-                            "total": total,
-                            "page": page,
-                            "limit": limit,
-                            "campo_id": campo_id,
-                        }
-                    )
-
-                query = (
-                    f"select=*&{urllib.parse.quote(campo_id)}=like.R-*"
-                    f"&limit={limit}&offset={offset}"
-                )
-                rows, total = supabase_get(query, count_exact=True)
-                items = [normalizar_reporte(r, campo_id) for r in rows]
-                return self._send_json(
-                    {
-                        "items": items,
-                        "total": total if total is not None else len(items),
-                        "total_tabla_bruto": total_raw,
-                        "page": page,
-                        "limit": limit,
-                        "campo_id": campo_id,
-                    }
-                )
-            except Exception as e:
-                return self._send_json({"error": str(e)}, status=500)
+            payload, status = obtener_reportes(qs)
+            return self._send_json(payload, status=status)
 
         if path == "/api/wikis":
-            return self._send_json({"wikis": obtener_wikis_locales()})
+            payload, status = obtener_wikis(qs)
+            return self._send_json(payload, status=status)
 
         self.send_error(404, "Ruta no encontrada")
 
@@ -453,65 +526,13 @@ class MatrixHandler(BaseHTTPRequestHandler):
 
         try:
             longitud = int(self.headers.get("Content-Length", "0"))
-            if longitud > 10000:
-                return self._send_json(
-                    {"error": "La pregunta excede el límite permitido."},
-                    status=413,
-                )
-            cuerpo = json.loads(self.rfile.read(longitud).decode("utf-8"))
-            pregunta = str(cuerpo.get("pregunta", "")).strip()
-            if not pregunta:
-                return self._send_json(
-                    {"error": "Debes escribir una pregunta técnica."},
-                    status=400,
-                )
-            if len(pregunta) > 3000:
-                return self._send_json(
-                    {"error": "La pregunta excede 3000 caracteres."},
-                    status=400,
-                )
-            return self._send_json(responder_con_gemini(pregunta))
-        except json.JSONDecodeError:
-            return self._send_json(
-                {"error": "El cuerpo debe ser JSON válido."},
-                status=400,
-            )
-        except ErrorModelo as error:
-            mensaje = str(error)
-            if "HTTP 429" in mensaje or "quota" in mensaje.lower():
-                respuesta = "Gemini rechazó la consulta por límite o cuota agotada (429)."
-            elif "HTTP 503" in mensaje or "HTTP 500" in mensaje:
-                respuesta = "El servicio Gemini no está disponible temporalmente (503/500)."
-            elif "HTTP 401" in mensaje or "UNAUTHENTICATED" in mensaje:
-                respuesta = "Las claves Gemini no son válidas o expiraron. Revise el archivo .env."
-            elif "Timeout" in mensaje or "tiempo" in mensaje.lower():
-                respuesta = "La consulta a Gemini excedió el tiempo de espera."
-            elif "Falta GEMINI_API_KEY" in mensaje:
-                respuesta = "Falta GEMINI_API_KEY en el archivo .env."
-            else:
-                respuesta = f"No se pudo consultar Gemini: {mensaje}"
-            return self._send_json(
-                {
-                    "respuesta": respuesta,
-                    "citas": [],
-                    "fuentes_usadas": [],
-                    "fragmentos_encontrados": 0,
-                    "ids_encontrados": [],
-                },
-                status=503,
-            )
-        except Exception as error:
-            print(f"[MATRIX-FRONTEND] Error /api/ask: {error}")
-            return self._send_json(
-                {
-                    "respuesta": "Ocurrió un error interno al procesar la consulta.",
-                    "citas": [],
-                    "fuentes_usadas": [],
-                    "fragmentos_encontrados": 0,
-                    "ids_encontrados": [],
-                },
-                status=500,
-            )
+        except ValueError:
+            return self._send_json({"error": "Content-Length inválido."}, status=400)
+        if longitud < 0:
+            return self._send_json({"error": "Content-Length inválido."}, status=400)
+        cuerpo = self.rfile.read(min(longitud, 10001))
+        payload, status = procesar_pregunta(cuerpo)
+        return self._send_json(payload, status=status)
 
     def log_message(self, format, *args):
         print(f"[MATRIX-FRONTEND] {self.address_string()} - {format % args}")

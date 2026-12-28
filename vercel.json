@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{frontend_matrix/*.html,frontend_matrix/*.css,frontend_matrix/*.js,config/modelos.json,config/catalogos/*.json,wiki-gemini/*.md}"
+    }
+  }
+}
