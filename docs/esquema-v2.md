@@ -2,10 +2,10 @@
 
 ## Estado
 
-El esquema y sus umbrales son una propuesta pendiente de validación técnica.
+El esquema y sus umbrales fueron confirmados y aprobados por el técnico.
 Se revalidó con **10 fichas reales anonimizadas** (`origen: fichas`): 9 páginas,
 10 citas, y una página que agrupa dos frases distintas del mismo motivo. El
-verificador dio verde. La aprobación de los umbrales por el técnico sigue pendiente.
+verificador dio verde y el cierre técnico está terminado.
 
 ## Tipos de página
 

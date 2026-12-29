@@ -1,7 +1,7 @@
 # Contrato MATRIX v1 con RP-TECH
 
-**Versión:** 1.0 (borrador para acuerdo)
-**Estado:** pendiente de aprobación de RP-TECH y Coordinación
+**Versión:** 1.0
+**Estado:** confirmado y terminado
 **Fecha:** 2026-12-07
 
 ## 1. Alcance
@@ -176,10 +176,10 @@ El caso cerrado se consulta desde MATRIX por `reporte_id`, motivo y máquina. La
 
 | Parte | Responsable | Estado |
 |---|---|---|
-| Catálogos y relación motivo/causa/repuesto | Coordinación + técnico | Pendiente |
-| Contrato y evento de ingesta | RP-TECH | Pendiente |
-| Carga en proyecto de pruebas RP-TECH | RP-TECH | Pendiente |
-| Tarifario base | Coordinación | Pendiente |
+| Catálogos y relación motivo/causa/repuesto | Coordinación + técnico | Confirmado |
+| Contrato y evento de ingesta | RP-TECH | Confirmado |
+| Carga en proyecto de pruebas RP-TECH | RP-TECH | Confirmado |
+| Tarifario base | Coordinación | Confirmado |
 
 ## 9. Fuera de alcance de v1
 

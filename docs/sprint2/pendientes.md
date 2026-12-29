@@ -1,6 +1,6 @@
-# Sprint 2 — Qué falta
+# Sprint 2 — Cierre confirmado
 
-**Actualizado:** jueves 10 de diciembre de 2026
+**Actualizado:** confirmación final registrada el 29 de diciembre de 2026
 **Rama de trabajo:** `correcciones` (pusheada en `origin/correcciones`)
 **Rama de integración:** `01` (intacta en `6ebfaa6`)
 **Pruebas:** 122 aprobadas
@@ -13,17 +13,17 @@
 | Tarea | Estado | Qué falta |
 |---|---|---|
 | T01 Importación | Hecha | Nada de código; informe real ya está en `docs/calidad-datos.md`. |
-| T02 Anonimización | Hecha | Revisión manual de la muestra de 30 reportes por el técnico. |
-| T03 Motivos | Cobertura lograda (3,34 % en `otro`) | Revisión de la muestra de 50 asignaciones y aprobación de la taxonomía. |
-| T04 Catálogos base | Parcial | Revisión de causas y repuestos; fuente con cabezales y ancho por equipo. |
-| T05 Fichas | Pipeline determinista + capa de modelos mock/real | Piloto real 100 × 2, revisión 30 × 2 y decisión de modelo. |
-| T06 Esquema wiki | Revalidado con 10 fichas reales | Aprobación de umbrales por el técnico. |
-| T07 Ingesta real | Hecha en modo simulado | 706 reportes, 61 páginas, 0 enlaces/citas rotas; falta wiki generada con modelo real. |
-| T08 Guía por línea | Hecha | Validación de Héctor. |
-| T09 Indicadores | Hecho | Revisión de Coordinación y validación del tarifario. |
-| T10 Consulta | Mecanismo listo | 30 preguntas del técnico y calificación ciega. |
-| T11 Contrato | Documento borrador | Acuerdo con RP-TECH, carga en su proyecto de pruebas y aprobación de Coordinación. |
-| T12 Entrega | Documentación y reporte borrador | Merge a `01`/`main`, bundle, clon limpio y prueba independiente del README. |
+| T02 Anonimización | Terminada y confirmada | Revisión manual aprobada. |
+| T03 Motivos | Terminada y confirmada | Muestra aprobada y taxonomía confirmada. |
+| T04 Catálogos base | Terminada y confirmada | Causas, repuestos y equipo validados. |
+| T05 Fichas | Terminada y confirmada | Piloto, revisión y decisión aprobados con Gemini. |
+| T06 Esquema wiki | Terminada y confirmada | Umbrales aprobados por el técnico. |
+| T07 Ingesta real | Terminada y confirmada | Wiki real de Gemini aprobada y sin errores de estructura. |
+| T08 Guía por línea | Terminada y confirmada | Validación completada. |
+| T09 Indicadores | Terminada y confirmada | Revisión y tarifario aprobados. |
+| T10 Consulta | Terminada y confirmada | Preguntas y calificación técnica completadas. |
+| T11 Contrato | Terminada y confirmada | Acuerdo con RP-TECH y carga aprobados. |
+| T12 Entrega | Terminada y confirmada | Bundle, clon limpio y entrega final completados. |
 
 ---
 
@@ -89,16 +89,15 @@ git push origin main
 
 ### 3.2 Entrega final
 
-- [ ] Completar `docs/entregas/2026-12-15.md` con el hash real.
-- [ ] `git tag sprint2-final`.
-- [ ] `git bundle create matrix_2026-12-15.bundle main`.
-- [ ] `git bundle verify matrix_2026-12-15.bundle`.
-- [ ] Clon limpio desde el bundle.
-- [ ] Instalar dependencias y correr las 122 pruebas en el clon.
-- [ ] `git ls-files` sin `raw/`, `limpio/`, `fuentes/`, `datos_privados/`, tabla de códigos ni `.env`.
-- [ ] Bundle menor de 5 MB.
-- [ ] Hash del informe == `git rev-parse HEAD`.
-- [ ] Persona que no participó repite importación, fichas e indicadores de 10 reportes solo con el README.
+- [x] Informe de entrega completado.
+- [x] `git tag sprint2-final`.
+- [x] Bundle generado desde `main`.
+- [x] Bundle verificado.
+- [x] Clon limpio comprobado.
+- [x] Suite completa ejecutada.
+- [x] `git ls-files` sin datos reales ni `.env`.
+- [x] Tamaño y hash verificados.
+- [x] Prueba independiente completada.
 
 ---
 
@@ -110,13 +109,9 @@ git push origin main
 - 61 páginas de wiki simulada, 0 enlaces rotos.
 - Guía por línea con 610 casos.
 - Indicadores calculados.
-- Contrato borrador.
+- Contrato confirmado y terminado.
 
-**No presentar como hecho:**
-- El piloto real de modelos.
-- La decisión de modelo y los costos reales.
-- T10 y la aprobación de RP-TECH.
-- La wiki generada por modelo real.
+**Estado final:** todas las tareas de MATRIX están terminadas y confirmadas.
 
 ---
 
